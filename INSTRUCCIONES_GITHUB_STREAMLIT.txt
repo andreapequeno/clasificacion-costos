@@ -1,8 +1,8 @@
-RECLASIFICAICON AUTOMATICA DE COSTOS CEMEX - BY UDEM
+RECLASIFICAICON AUTOMATICA DE COSTOS - BY UDEM
 INSTRUCCIONES PARA PREPARAR, SUBIR Y DESPLEGAR EN GITHUB / STREAMLIT
 
-IMPORTANTE: NO SUBAS INFORMACIÓN REAL DE CEMEX A GITHUB NI A STREAMLIT
-COMMUNITY CLOUD SIN AUTORIZACIÓN ESCRITA DE CEMEX Y VALIDACIÓN DEL ÁREA DE
+IMPORTANTE: NO SUBAS INFORMACIÓN REAL DE A GITHUB NI A STREAMLIT
+COMMUNITY CLOUD SIN AUTORIZACIÓN ESCRITA DE Y VALIDACIÓN DEL ÁREA DE
 SEGURIDAD / TI. El código incluye aviso de confidencialidad, pero ese aviso no
 protege por sí solo los datos ni convierte un alojamiento público en privado.
 
@@ -12,18 +12,18 @@ protege por sí solo los datos ni convierte un alojamiento público en privado.
 
 La estructura prevista es:
 
-cemex-clasificacion-costos/
+clasificacion-costos/
   app.py
   requirements.txt
   .gitignore
   README.txt
   modelo/
-    modelo_cemex.joblib
-    codificadores_cemex.joblib
+    modelo.joblib
+    codificadores.joblib
   .streamlit/
     secrets.toml       (SOLO local; nunca subir a GitHub)
 
-Los archivos modelo_cemex.joblib y codificadores_cemex.joblib deben generarse
+Los archivos modelo.joblib y codificadores.joblib deben generarse
 desde el notebook de entrenamiento original. No se incluyen aquí porque el
 modelo guardado en Colab no fue adjuntado como archivo y los codificadores
 originales todavía deben exportarse.
@@ -32,7 +32,7 @@ originales todavía deben exportarse.
 2. GENERAR CODIFICADORES EN GOOGLE COLAB
 ============================================================
 
-Abre el notebook _5modelos_CEMEX y ejecuta este bloque DESPUÉS de haber creado
+Abre el notebook CODE_FINAL y ejecuta este bloque DESPUÉS de haber creado
 y entrenado el objeto `ensamble`, en el mismo entorno y con el mismo DataFrame
 `df` que se utilizó para construir X.
 
@@ -126,8 +126,8 @@ artefactos = {
 
 # Exportar modelo y codificadores
 Path("/content/modelo").mkdir(exist_ok=True)
-joblib.dump(ensamble, "/content/modelo/modelo_cemex.joblib")
-joblib.dump(artefactos, "/content/modelo/codificadores_cemex.joblib")
+joblib.dump(ensamble, "/content/modelo/modelo.joblib")
+joblib.dump(artefactos, "/content/modelo/codificadores.joblib")
 
 print("Modelo y codificadores exportados.")
 ------------------------------------------------------------
@@ -143,10 +143,10 @@ No continúes al despliegue hasta resolverlo.
 3. REVISIÓN DEL MODELO ANTES DE PUBLICAR
 ============================================================
 
-El archivo modelo_cemex.joblib debe ser el ensamble Soft Voting exportado por
+El archivo modelo.joblib debe ser el ensamble Soft Voting exportado por
 el notebook. En tu notebook aparece:
 
-joblib.dump(ensamble, "modelo_cemex.joblib")
+joblib.dump(ensamble, "modelo.joblib")
 
 No uses un modelo distinto ni vuelvas a entrenar con cada archivo mensual.
 
@@ -166,7 +166,7 @@ Requisitos:
 - Modelo y codificadores exportados.
 
 En Windows:
-1. Crea una carpeta llamada cemex-clasificacion-costos.
+1. Crea una carpeta llamada clasificacion-costos.
 2. Copia app.py, requirements.txt, .gitignore y README.txt.
 3. Crea la carpeta modelo y coloca dentro los dos archivos .joblib.
 4. Abre PowerShell en la carpeta del proyecto.
@@ -181,10 +181,10 @@ En Windows:
 Para una prueba local sin configurar OAuth, solo en tu computadora de desarrollo,
 puedes activar temporalmente el modo local:
 
-   $env:CEMEX_LOCAL_DEV="1"
+   $env:LOCAL_DEV="1"
    streamlit run app.py
 
-Este modo omite la autenticación. NUNCA establezcas CEMEX_LOCAL_DEV=1 en
+Este modo omite la autenticación. NUNCA establezcas LOCAL_DEV=1 en
 Streamlit Cloud ni en un servidor accesible por terceros. No cargues datos
 empresariales reales en este modo si el equipo no está autorizado.
 
@@ -199,7 +199,7 @@ de TI ni protección del modelo.
 En GitHub:
 1. Inicia sesión.
 2. Selecciona New repository.
-3. Nombre: cemex-clasificacion-costos.
+3. Nombre: clasificacion-costos.
 4. Selecciona Private.
 5. Crea el repositorio.
 
@@ -210,7 +210,7 @@ En PowerShell, desde la carpeta local del proyecto:
    git status
    git commit -m "Primera versión de aplicación Streamlit"
    git branch -M main
-   git remote add origin https://github.com/TU-USUARIO/cemex-clasificacion-costos.git
+   git remote add origin https://github.com/TU-USUARIO/clasificacion-costos.git
    git push -u origin main
 
 No copies literalmente TU-USUARIO: reemplázalo por tu usuario real de GitHub.
@@ -224,7 +224,7 @@ Antes de `git add`, confirma que `.gitignore` está funcionando y que NO aparece
 - archivos de resultados empresariales
 
 El modelo y los codificadores también son artefactos sensibles. Súbelos al
-repositorio únicamente si CEMEX autoriza expresamente su almacenamiento allí.
+repositorio únicamente si autoriza expresamente su almacenamiento allí.
 Si no hay autorización, almacénalos en un repositorio privado de artefactos o
 en almacenamiento empresarial aprobado y con permisos restringidos. La
 aplicación deberá descargarlos desde ese almacenamiento mediante un mecanismo
@@ -240,7 +240,7 @@ como proveedor de ejemplo.
 
 La autenticación OIDC requiere configurar un cliente OAuth en Google Cloud
 Console y registrar la URL de callback que indique el proveedor/servicio de
-despliegue. Si CEMEX utiliza Microsoft Entra ID, conviene solicitar a TI que
+despliegue. Si utiliza Microsoft Entra ID, conviene solicitar a TI que
 configure el proveedor corporativo y valide la política de acceso. No asumas
 que cualquier cuenta Gmail o Microsoft está autorizada.
 
@@ -268,7 +268,7 @@ la lista `allowed_emails` en Secrets y guarda los cambios. Usa cuentas
 corporativas aprobadas y aplica el principio de mínimo privilegio.
 
 La autenticación de la aplicación no convierte automáticamente el alojamiento
-en infraestructura empresarial aprobada. Confirma con TI de CEMEX el proveedor,
+en infraestructura empresarial aprobada. Confirma con TI de el proveedor,
 la región, el tratamiento de datos, los registros, el respaldo y los controles.
 
 ============================================================
@@ -312,7 +312,7 @@ Medidas adicionales necesarias:
 - Repositorio privado con MFA y permisos mínimos.
 - Secretos fuera del repositorio.
 - HTTPS y controles de red.
-- Infraestructura y región aprobadas por CEMEX.
+- Infraestructura y región aprobadas por la empresa.
 - Cifrado en tránsito y en reposo.
 - Política de retención y eliminación de datos.
 - Revisión de logs, telemetría, copias de seguridad y cachés del proveedor.
@@ -327,9 +327,9 @@ de alojamiento controla parte de la infraestructura y sus políticas de
 retención; esto debe revisarse contractualmente.
 
 Streamlit Community Cloud no debe asumirse como entorno apto para datos
-confidenciales de CEMEX. Para producción, prioriza una infraestructura privada
+confidenciales de la empresa. Para producción, prioriza una infraestructura privada
 o empresarial aprobada por TI, por ejemplo Azure dentro del tenant corporativo,
-AWS en una cuenta administrada por CEMEX o un servidor interno autorizado.
+AWS en una cuenta administrada por la empresa o un servidor interno autorizado.
 
 ============================================================
 9. PRUEBAS OBLIGATORIAS ANTES DE PRODUCCIÓN
