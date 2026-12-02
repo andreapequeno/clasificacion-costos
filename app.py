@@ -1,5 +1,5 @@
 """
-Reclasificaicon automatica de costos CEMEX - By UDEM
+Reclasificaicon automatica de costos - By UDEM
 
 Clasifica archivos SAP con el ensamble Soft Voting previamente entrenado.
 No entrena el modelo ni aplica SMOTE a los archivos nuevos.
@@ -18,14 +18,14 @@ import plotly.express as px
 import streamlit as st
 
 
-APP_TITLE = "Reclasificación automática de costos CEMEX - By UDEM"
+APP_TITLE = "Reclasificación automática de costos - By UDEM"
 
-MODEL_PATH = Path("modelo/modelo_cemex.joblib")
-ARTIFACTS_PATH = Path("modelo/codificadores_cemex.joblib")
+MODEL_PATH = Path("modelo/modelo.joblib")
+ARTIFACTS_PATH = Path("modelo/codificadores.joblib")
 
 MAX_FILE_SIZE_MB = 50
 
-# Son las cuatro variables que aparecen en X en el notebook _5modelos_CEMEX.
+# Son las cuatro variables que aparecen en X en el notebook _5modelos.
 ORIGINAL_FEATURES = [
     "Denom.clase de coste",
     "Cl.coste",
@@ -75,7 +75,7 @@ def show_confidentiality_notice() -> bool:
     
         - **Uso de la información:** los archivos se utilizan
           exclusivamente para la clasificación y análisis de los costos
-          del área de transporte propio de CEMEX.
+          del área de transporte propio.
     
         - **Confidencialidad:** la información no se comparte, distribuye ni divulga a personas no autorizadas..
     
@@ -98,13 +98,13 @@ def load_model_and_artifacts():
     if not MODEL_PATH.is_file():
         raise FileNotFoundError(
             f"No se encontró el modelo en {MODEL_PATH}. "
-            "Verifica que modelo_cemex.joblib esté dentro de la carpeta modelo."
+            "Verifica que modelo.joblib esté dentro de la carpeta modelo."
         )
 
     if not ARTIFACTS_PATH.is_file():
         raise FileNotFoundError(
             f"No se encontró {ARTIFACTS_PATH}. "
-            "Sube codificadores_cemex.joblib a la carpeta modelo."
+            "Sube codificadores.joblib a la carpeta modelo."
         )
 
     model = joblib.load(MODEL_PATH)
@@ -119,7 +119,7 @@ def load_model_and_artifacts():
     }
     if not isinstance(artifacts, dict) or not required.issubset(artifacts):
         raise ValueError(
-            "El archivo codificadores_cemex.joblib no tiene la estructura "
+            "El archivo codificadores.joblib no tiene la estructura "
             "definitiva. Debe contener feature_encoders, "
             "original_target_encoder, model_target_encoder y feature_order. "
             "Vuelve a generarlo con el bloque integrado del notebook 5."
@@ -485,7 +485,7 @@ def show_dashboard(result: pd.DataFrame, stats: dict, artifacts: dict):
                     "Clasificado manualmente"
                 )
 
-            st.session_state["cemex_result"] = result
+            st.session_state["result"] = result
 
             st.success(
                 f"Se actualizaron {len(indices_modificados)} registros."
@@ -582,7 +582,7 @@ def show_manual_classification(result, artifacts):
                         "Clasificado manualmente"
                     )
 
-                    st.session_state["cemex_result"] = result
+                    st.session_state["result"] = result
                     st.rerun()
 
     return result
@@ -634,19 +634,19 @@ def main():
             with st.spinner("Transformando variables y clasificando registros..."):
                 result, stats = classify(df_original, model, artifacts)
 
-            st.session_state["cemex_result"] = result
-            st.session_state["cemex_stats"] = stats
-            st.session_state["cemex_filename"] = uploaded.name
+            st.session_state["result"] = result
+            st.session_state["stats"] = stats
+            st.session_state["filename"] = uploaded.name
 
     except Exception as exc:
         stop_error(f"No fue posible procesar el archivo: {exc}")
 
-    if "cemex_result" not in st.session_state:
+    if "result" not in st.session_state:
         return
 
 
-    result = st.session_state["cemex_result"]
-    stats = st.session_state["cemex_stats"]
+    result = st.session_state["result"]
+    stats = st.session_state["stats"]
 
     # Permitir clasificar manualmente los registros pendientes
     result = show_manual_classification(result, artifacts)
@@ -656,8 +656,8 @@ def main():
     stats["clasificados"] = int(result[TARGET_NAME].notna().sum())
     stats["pendientes"] = int(result[TARGET_NAME].isna().sum())
 
-    st.session_state["cemex_result"] = result
-    st.session_state["cemex_stats"] = stats
+    st.session_state["result"] = result
+    st.session_state["stats"] = stats
 
     st.divider()
     show_dashboard(result, stats, artifacts)
@@ -697,9 +697,9 @@ def main():
 
     excel_bytes = make_excel(result)
     original_stem = Path(
-        st.session_state.get("cemex_filename", "SAP")
+        st.session_state.get("filename", "SAP")
     ).stem
-    download_name = f"Reclasificacion_Costos_CEMEX_{original_stem}.xlsx"
+    download_name = f"Reclasificacion_Costos_{original_stem}.xlsx"
 
     st.download_button(
         "Descargar Excel clasificado",
